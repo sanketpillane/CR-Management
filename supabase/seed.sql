@@ -87,12 +87,16 @@ begin
       v_uid := gen_random_uuid();
       insert into auth.users (
         instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
-        created_at, updated_at, raw_app_meta_data, raw_user_meta_data, is_sso_user, is_anonymous
+        created_at, updated_at, raw_app_meta_data, raw_user_meta_data, is_sso_user, is_anonymous,
+        -- GoTrue scans these into non-nullable strings; NULL breaks password login.
+        confirmation_token, recovery_token, email_change, email_change_token_new,
+        phone_change, phone_change_token, reauthentication_token
       ) values (
         '00000000-0000-0000-0000-000000000000', v_uid, 'authenticated', 'authenticated',
         elem->>'email', crypt('Password123!', gen_salt('bf')), now(), now(), now(),
         '{"provider":"email","providers":["email"]}',
-        jsonb_build_object('full_name', elem->>'name'), false, false
+        jsonb_build_object('full_name', elem->>'name'), false, false,
+        '', '', '', '', '', '', ''
       );
       insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
       values (gen_random_uuid(), v_uid, v_uid::text,
