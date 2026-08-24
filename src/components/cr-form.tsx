@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Combobox } from "@/components/ui/combobox";
 import type { Masters } from "@/lib/data";
 import type { Database } from "@/lib/database.types";
 import { createChangeRequest, updateChangeRequest } from "@/app/(app)/change-requests/actions";
@@ -102,14 +103,7 @@ export function CrForm({
   }
 
   const sel = (k: string, opts: { value: string; label: string }[], placeholder: string) => (
-    <select className="input" value={f[k]} onChange={(e) => set(k, e.target.value)}>
-      <option value="">{placeholder}</option>
-      {opts.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <Combobox value={f[k]} onChange={(v) => set(k, v)} options={opts} placeholder={placeholder} clearable />
   );
 
   const people = masters.profiles.map((p) => ({ value: p.id, label: p.full_name }));

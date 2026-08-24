@@ -8,6 +8,7 @@ import type { Masters } from "@/lib/data";
 import { formatDate, formatDateTime, minutesToHours, timeAgo } from "@/lib/format";
 import { COMMENT_TYPES, RELATIONSHIP_TYPES, DOCUMENT_TYPES } from "@/lib/constants";
 import { DotBadge } from "@/components/ui/badge";
+import { Combobox } from "@/components/ui/combobox";
 import {
   addComment,
   addDevUpdate,
@@ -291,10 +292,13 @@ function Testing({ cr, rows, masters, canWrite }: { cr: Any; rows: Any[]; master
           }}
         >
           <h3 className="text-sm font-semibold text-slate-700">Add testing record</h3>
-          <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Testing status…</option>
-            {masters.testingStatuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          <Combobox
+            value={status}
+            onChange={setStatus}
+            options={masters.testingStatuses.map((s) => ({ value: s.id, label: s.name }))}
+            placeholder="Testing status…"
+            clearable
+          />
           <div className="flex gap-2">
             <input className="input" type="date" value={start} onChange={(e) => setStart(e.target.value)} title="Start" />
             <input className="input" type="date" value={done} onChange={(e) => setDone(e.target.value)} title="Completion" />
@@ -354,10 +358,13 @@ function Approvals({ cr, rows, masters, canWrite }: { cr: Any; rows: Any[]; mast
           }}
         >
           <h3 className="text-sm font-semibold text-slate-700">Add approval record</h3>
-          <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Approval status…</option>
-            {masters.approvalStatuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          <Combobox
+            value={status}
+            onChange={setStatus}
+            options={masters.approvalStatuses.map((s) => ({ value: s.id, label: s.name }))}
+            placeholder="Approval status…"
+            clearable
+          />
           <input className="input" placeholder="Requested from" value={from} onChange={(e) => setFrom(e.target.value)} />
           <input className="input" type="date" value={reqDate} onChange={(e) => setReqDate(e.target.value)} title="Requested date" />
           <textarea className="input" placeholder="Approval comments" value={comments} onChange={(e) => setComments(e.target.value)} />
@@ -403,9 +410,12 @@ function Comments({ cr, rows, canWrite }: { cr: Any; rows: Any[]; canWrite: bool
           }}
         >
           <div className="flex gap-2">
-            <select className="input max-w-40" value={type} onChange={(e) => setType(e.target.value as Any)}>
-              {COMMENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
+            <Combobox
+              className="w-40"
+              value={type}
+              onChange={(v) => setType(v as Any)}
+              options={COMMENT_TYPES.map((t) => ({ value: t, label: t }))}
+            />
             <input className="input" placeholder="Write a comment…" value={body} onChange={(e) => setBody(e.target.value)} />
             <button className="btn-primary" disabled={busy || !body.trim()}>Post</button>
           </div>
@@ -459,14 +469,20 @@ function Billing({ cr, rows, masters, canWrite }: { cr: Any; rows: Any[]; master
           }}
         >
           <h3 className="text-sm font-semibold text-slate-700">Add billing record</h3>
-          <select className="input" value={status} onChange={(e) => setStatus(e.target.value)}>
-            <option value="">Billing status…</option>
-            {masters.billingStatuses.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
-          <select className="input" value={phase} onChange={(e) => setPhase(e.target.value)}>
-            <option value="">Billing phase…</option>
-            {masters.billingPhases.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+          <Combobox
+            value={status}
+            onChange={setStatus}
+            options={masters.billingStatuses.map((s) => ({ value: s.id, label: s.name }))}
+            placeholder="Billing status…"
+            clearable
+          />
+          <Combobox
+            value={phase}
+            onChange={setPhase}
+            options={masters.billingPhases.map((s) => ({ value: s.id, label: s.name }))}
+            placeholder="Billing phase…"
+            clearable
+          />
           <div className="flex gap-2">
             <input className="input" type="number" step="0.01" placeholder="Billable hours" value={hours} onChange={(e) => setHours(e.target.value)} />
             <input className="input" type="number" step="0.01" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -539,9 +555,12 @@ function Attachments({ cr, rows, canWrite }: { cr: Any; rows: Any[]; canWrite: b
         <div className="card mb-4 space-y-2 p-4">
           <h3 className="text-sm font-semibold text-slate-700">Upload attachment</h3>
           <div className="flex flex-wrap items-center gap-2">
-            <select className="input max-w-48" value={docType} onChange={(e) => setDocType(e.target.value as Any)}>
-              {DOCUMENT_TYPES.map((t) => <option key={t} value={t}>{t.replace(/_/g, " ")}</option>)}
-            </select>
+            <Combobox
+              className="w-48"
+              value={docType}
+              onChange={(v) => setDocType(v as Any)}
+              options={DOCUMENT_TYPES.map((t) => ({ value: t, label: t.replace(/_/g, " ") }))}
+            />
             <input
               type="file"
               className="text-sm"
@@ -595,9 +614,12 @@ function Related({ cr, rows, canWrite }: { cr: Any; rows: Any[]; canWrite: boole
         <form className="card mb-4 space-y-2 p-4" onSubmit={add}>
           <h3 className="text-sm font-semibold text-slate-700">Link a related CR</h3>
           <div className="flex gap-2">
-            <select className="input max-w-40" value={type} onChange={(e) => setType(e.target.value as Any)}>
-              {RELATIONSHIP_TYPES.map((t) => <option key={t} value={t}>{t.replace(/_/g, " ")}</option>)}
-            </select>
+            <Combobox
+              className="w-40"
+              value={type}
+              onChange={(v) => setType(v as Any)}
+              options={RELATIONSHIP_TYPES.map((t) => ({ value: t, label: t.replace(/_/g, " ") }))}
+            />
             <input className="input" placeholder="CR number e.g. CR-MO-00002" value={num} onChange={(e) => setNum(e.target.value)} />
             <button className="btn-primary" disabled={busy}>Link</button>
           </div>

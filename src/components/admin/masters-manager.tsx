@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
+import { Combobox } from "@/components/ui/combobox";
 import {
   createClientRecord,
   createProjectRecord,
@@ -103,10 +104,13 @@ function ProjectsSection({
           else { setName(""); setCode(""); setPrefix("CR"); setError(null); onDone(); }
         }}
       >
-        <select className="input max-w-48" value={clientId} onChange={(e) => setClientId(e.target.value)} required>
-          <option value="">Client…</option>
-          {clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
+        <Combobox
+          className="w-48"
+          value={clientId}
+          onChange={setClientId}
+          options={clients.map((c) => ({ value: c.id, label: c.name }))}
+          placeholder="Client…"
+        />
         <input className="input max-w-xs" placeholder="Project name" value={name} onChange={(e) => setName(e.target.value)} required />
         <input className="input max-w-28" placeholder="Code" value={code} onChange={(e) => setCode(e.target.value)} />
         <input className="input max-w-32" placeholder="CR prefix" value={prefix} onChange={(e) => setPrefix(e.target.value)} title="e.g. CR-MO" />

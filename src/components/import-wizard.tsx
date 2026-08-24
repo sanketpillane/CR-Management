@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { UploadCloud, CheckCircle2 } from "lucide-react";
+import { Combobox } from "@/components/ui/combobox";
 
 type Field = { key: string; label: string; required?: boolean; syn: string[] };
 
@@ -87,10 +88,12 @@ export function ImportWizard({ projects }: { projects: { id: string; name: strin
         <form onSubmit={parse} className="card space-y-4 p-5">
           <div>
             <label className="label">Project</label>
-            <select className="input" value={projectId} onChange={(e) => setProjectId(e.target.value)} required>
-              <option value="">Select project…</option>
-              {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
+            <Combobox
+              value={projectId}
+              onChange={setProjectId}
+              options={projects.map((p) => ({ value: p.id, label: p.name }))}
+              placeholder="Select project…"
+            />
           </div>
           <div>
             <label className="label">File (.xlsx or .csv)</label>
@@ -111,14 +114,13 @@ export function ImportWizard({ projects }: { projects: { id: string; name: strin
             {APP_FIELDS.map((f) => (
               <div key={f.key}>
                 <label className="label">{f.label}{f.required && <span className="text-red-500"> *</span>}</label>
-                <select
-                  className="input"
+                <Combobox
                   value={mapping[f.key] ?? ""}
-                  onChange={(e) => setMapping((m) => ({ ...m, [f.key]: e.target.value }))}
-                >
-                  <option value="">— Not mapped —</option>
-                  {headers.map((h) => <option key={h} value={h}>{h}</option>)}
-                </select>
+                  onChange={(v) => setMapping((m) => ({ ...m, [f.key]: v }))}
+                  options={headers.map((h) => ({ value: h, label: h }))}
+                  placeholder="— Not mapped —"
+                  clearable
+                />
               </div>
             ))}
           </div>

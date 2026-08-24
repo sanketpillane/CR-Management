@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
+import { Combobox } from "@/components/ui/combobox";
 
 export type Option = { value: string; label: string };
 
@@ -40,18 +41,14 @@ export function QuerySelect({
   const setParam = useSetParam();
   const value = params.get(name) ?? "";
   return (
-    <select
-      className={`input ${className ?? ""}`}
+    <Combobox
+      className={className}
       value={value}
-      onChange={(e) => setParam({ [name]: e.target.value || null })}
-    >
-      <option value="">{allLabel}</option>
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+      onChange={(v) => setParam({ [name]: v || null })}
+      options={options}
+      placeholder={allLabel}
+      clearable
+    />
   );
 }
 

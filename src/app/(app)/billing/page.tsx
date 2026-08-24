@@ -36,6 +36,7 @@ export default async function BillingPage({
           <QuerySelect
             name="project"
             allLabel="All projects"
+            className="w-56"
             options={masters.projects.map((p) => ({ value: p.id, label: p.name }))}
           />
         }

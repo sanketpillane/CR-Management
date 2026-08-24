@@ -25,8 +25,8 @@ export default async function WorkloadPage({
         subtitle="Owner-level load for balancing — not for scoring"
         action={
           <div className="flex gap-2">
-            <QuerySelect name="client" allLabel="All clients" options={masters.clients.map((c) => ({ value: c.id, label: c.name }))} />
-            <QuerySelect name="project" allLabel="All projects" options={masters.projects.map((p) => ({ value: p.id, label: p.name }))} />
+            <QuerySelect name="client" allLabel="All clients" className="w-44" options={masters.clients.map((c) => ({ value: c.id, label: c.name }))} />
+            <QuerySelect name="project" allLabel="All projects" className="w-52" options={masters.projects.map((p) => ({ value: p.id, label: p.name }))} />
           </div>
         }
       />

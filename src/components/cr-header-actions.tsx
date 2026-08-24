@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
+import { Combobox } from "@/components/ui/combobox";
 import { updateChangeRequest, softDeleteChangeRequest } from "@/app/(app)/change-requests/actions";
 
 export function CrHeaderActions({
@@ -41,17 +42,13 @@ export function CrHeaderActions({
     <div className="flex flex-col items-end gap-1">
       <div className="flex items-center gap-2">
         {canWrite && (
-          <select
-            className="input max-w-52"
+          <Combobox
+            className="w-52"
             value={statusId}
             disabled={busy}
-            onChange={(e) => changeStatus(e.target.value)}
-            title="Change status"
-          >
-            {statuses.map((s) => (
-              <option key={s.id} value={s.id}>{s.name}</option>
-            ))}
-          </select>
+            onChange={(v) => changeStatus(v)}
+            options={statuses.map((s) => ({ value: s.id, label: s.name }))}
+          />
         )}
         {canWrite && (
           <Link href={`/change-requests/${crId}/edit`} className="btn-secondary">

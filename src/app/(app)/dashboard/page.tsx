@@ -83,11 +83,13 @@ export default async function DashboardPage({
             <QuerySelect
               name="client"
               allLabel="All clients"
+              className="w-44"
               options={masters.clients.map((c) => ({ value: c.id, label: c.name }))}
             />
             <QuerySelect
               name="project"
               allLabel="All projects"
+              className="w-52"
               options={masters.projects.map((p) => ({ value: p.id, label: p.name }))}
             />
           </div>

@@ -6,6 +6,7 @@ import { ROLE_LABELS } from "@/lib/roles";
 import type { Database } from "@/lib/database.types";
 import { updateProfileRole, setProfileActive } from "@/app/(app)/admin/actions";
 import { Avatar } from "@/components/ui/misc";
+import { Combobox } from "@/components/ui/combobox";
 
 type Role = Database["public"]["Enums"]["app_role"];
 type P = { id: string; full_name: string; email: string; role: Role; is_active: boolean };
@@ -53,16 +54,13 @@ export function UsersTable({ profiles, currentUserId }: { profiles: P[]; current
                 </td>
                 <td className="td text-slate-500">{p.email}</td>
                 <td className="td">
-                  <select
-                    className="input max-w-48"
+                  <Combobox
+                    className="w-48"
                     value={p.role}
                     disabled={busy === p.id}
-                    onChange={(e) => change(p.id, e.target.value as Role)}
-                  >
-                    {ROLES.map((r) => (
-                      <option key={r} value={r}>{ROLE_LABELS[r]}</option>
-                    ))}
-                  </select>
+                    onChange={(v) => change(p.id, v as Role)}
+                    options={ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
+                  />
                 </td>
                 <td className="td">
                   <button
