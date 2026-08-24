@@ -71,13 +71,7 @@ on conflict do nothing;
 do $$
 declare
   arr jsonb := '[
-    {"email":"admin@crtrack.dev","name":"Aarav Admin","role":"admin"},
-    {"email":"pm@crtrack.dev","name":"Priya Manager","role":"project_manager"},
-    {"email":"lead@crtrack.dev","name":"Rahul Lead","role":"team_lead"},
-    {"email":"dev@crtrack.dev","name":"Dev Kumar","role":"developer"},
-    {"email":"qa@crtrack.dev","name":"Qadir Tester","role":"qa"},
-    {"email":"finance@crtrack.dev","name":"Fatima Finance","role":"finance"},
-    {"email":"mgmt@crtrack.dev","name":"Meera Management","role":"management"}
+    {"email":"admin@crtrack.dev","name":"Aarav Admin","role":"admin"}
   ]'::jsonb;
   elem jsonb;
   v_uid uuid;
@@ -116,119 +110,6 @@ begin
   alter table public.profiles enable trigger profiles_guard_role;
 end $$;
 
--- ---- Clients / projects / applications / modules ----
-insert into public.clients (name, code, description) values
-  ('Motilal Oswal (MOFSL)','MO','Financial services client'),
-  ('Sakthi Group','SK','Manufacturing & ERP client')
-on conflict (name) do nothing;
-
-insert into public.projects (client_id, name, code, cr_prefix, description)
-select c.id, 'MOFSL Digital', 'MOD', 'CR-MO', 'MOFSL digital transformation programme'
-from public.clients c where c.name = 'Motilal Oswal (MOFSL)'
-on conflict (client_id, name) do nothing;
-
-insert into public.projects (client_id, name, code, cr_prefix, description)
-select c.id, 'Sakthi ERP', 'SKE', 'CR-SK', 'Sakthi ERP customisation'
-from public.clients c where c.name = 'Sakthi Group'
-on conflict (client_id, name) do nothing;
-
-insert into public.applications (name, code, project_id)
-select 'Trading Web', 'TW', p.id from public.projects p where p.name = 'MOFSL Digital'
-on conflict do nothing;
-insert into public.applications (name, code, project_id)
-select 'Mobile App', 'MOB', p.id from public.projects p where p.name = 'MOFSL Digital'
-on conflict do nothing;
-
-insert into public.modules (name, application_id)
-select 'Orders', a.id from public.applications a where a.name = 'Trading Web'
-on conflict do nothing;
-insert into public.modules (name, application_id)
-select 'Portfolio', a.id from public.applications a where a.name = 'Trading Web'
-on conflict do nothing;
-
--- ---- Project memberships ----
-insert into public.project_members (project_id, user_id, project_role)
-select p.id, pf.id,
-  case pf.role when 'admin' then 'project_manager'::public.app_role else pf.role end
-from public.projects p
-cross join public.profiles pf
-where pf.email in ('admin@crtrack.dev','pm@crtrack.dev','lead@crtrack.dev',
-                   'dev@crtrack.dev','qa@crtrack.dev','finance@crtrack.dev')
-on conflict (project_id, user_id) do nothing;
-
--- ---- Sample CRs (only when none exist) ----
-do $$
-declare
-  v_project uuid; v_client uuid; v_app uuid; v_mod uuid;
-  v_owner_dev uuid; v_owner_lead uuid; v_pm uuid; v_qa uuid;
-  v_grp uuid; v_bv uuid; v_team uuid; v_rt uuid;
-begin
-  if (select count(*) from public.change_requests) > 0 then
-    return;
-  end if;
-
-  select id into v_project from public.projects where name = 'MOFSL Digital';
-  select client_id into v_client from public.projects where id = v_project;
-  select id into v_app from public.applications where name = 'Trading Web';
-  select id into v_mod from public.modules where name = 'Orders';
-  select id into v_owner_dev from public.profiles where email = 'dev@crtrack.dev';
-  select id into v_owner_lead from public.profiles where email = 'lead@crtrack.dev';
-  select id into v_pm from public.profiles where email = 'pm@crtrack.dev';
-  select id into v_qa from public.profiles where email = 'qa@crtrack.dev';
-  select id into v_grp from public.groups where name = 'Core Platform';
-  select id into v_bv from public.business_verticals where name = 'Broking';
-  select id into v_team from public.teams where name = 'Team Alpha';
-  select id into v_rt from public.requirement_types where name = 'Enhancement';
-
-  insert into public.change_requests
-    (title, description, client_id, project_id, group_id, business_vertical_id, team_id,
-     application_id, module_id, requirement_type_id, commercial_type, priority_id, status_id,
-     owner_id, team_lead_id, project_manager_id, date_raised, development_start_date, eta,
-     completion_date, estimated_effort_minutes, actual_effort_minutes,
-     approval_status_id, testing_status_id, billing_status_id, source_item_id, created_by)
-  select v.title, v.descr, v_client, v_project, v_grp, v_bv, v_team, v_app, v_mod, v_rt,
-     v.commercial::public.commercial_type,
-     (select id from public.priorities where name = v.priority),
-     (select id from public.cr_statuses where name = v.status),
-     v.owner, v_owner_lead, v_pm, v.raised, v.devstart, v.eta, v.completion,
-     v.est, v.act,
-     (select id from public.approval_statuses where name = v.appr),
-     (select id from public.testing_statuses where name = v.test),
-     (select id from public.billing_statuses where name = v.bill),
-     v.srcid, v_pm
-  from (values
-    ('Add bulk order upload','Allow users to upload orders via CSV','Enhancement-like',
-      'High','Development In Progress', v_owner_dev,
-      current_date - 20, current_date - 10, current_date + 5, null::date, 1200, 600,
-      'Approved','In Progress','Not Yet Billed','SRC-1001','Billable'),
-    ('Fix portfolio P&L rounding','Rounding mismatch in P&L totals',null,
-      'Critical','Internal Testing', v_owner_dev,
-      current_date - 35, current_date - 25, current_date - 2, null, 480, 500,
-      'Approved','Failed','Not Yet Billed','SRC-1002','Billable'),
-    ('Dark mode for web app','Add theme toggle across trading web',null,
-      'Low','New', null,
-      current_date - 3, null, current_date + 30, null, 2400, null,
-      'Not Required','Not Started','Not Applicable','SRC-1003','Non-Billable'),
-    ('Two-factor auth for login','Add TOTP-based 2FA',null,
-      'High','Approval Pending', v_owner_lead,
-      current_date - 12, null, current_date + 10, null, 1800, null,
-      'Pending','Not Started','Not Yet Billed','SRC-1004','Billable'),
-    ('Export watchlist to Excel','One-click watchlist export',null,
-      'Medium','Completed', v_owner_dev,
-      current_date - 60, current_date - 50, current_date - 40, current_date - 38, 360, 400,
-      'Approved','Passed','Billed','SRC-1005','Billable'),
-    ('Margin calculator revamp','Rework margin calc UI and logic',null,
-      'High','On Hold', v_owner_lead,
-      current_date - 45, current_date - 30, current_date - 15, null, 3000, 1200,
-      'Rework Required','In Progress','Billing Pending','SRC-1006','Billable'),
-    ('SMS alerts for order fills','Send SMS on order execution',null,
-      'Medium','Client Testing / UAT', v_owner_dev,
-      current_date - 28, current_date - 20, current_date + 3, null, 900, 700,
-      'Approved','In Progress','Not Yet Billed','SRC-1007','Billable'),
-    ('Deprecate legacy reports','Remove old report screens',null,
-      'Low','Planned', null,
-      current_date - 8, null, current_date + 20, null, 600, null,
-      'Approved','Not Started','Not Applicable','SRC-1008','Non-Billable')
-  ) as v(title, descr, extra, priority, status, owner, raised, devstart, eta, completion,
-         est, act, appr, test, bill, srcid, commercial);
-end $$;
+-- Real project / client / CR data is loaded from the MOFSL Excel tracker via the
+-- in-app Import wizard (Data Sources -> New Import), not from this seed file.
+-- This seed only provisions the admin account and baseline lookups above.

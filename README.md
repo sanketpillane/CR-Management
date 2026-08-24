@@ -145,19 +145,17 @@ npm run build
 npm start
 ```
 
-### Demo Accounts
+### Admin Account
 
-All seeded users share the password **`Password123!`**:
+The seed provisions a single admin account:
 
-| Email | Role |
-| ----- | ---- |
-| admin@crtrack.dev   | Admin |
-| pm@crtrack.dev      | Project Manager |
-| lead@crtrack.dev    | Team Lead |
-| dev@crtrack.dev     | Developer |
-| qa@crtrack.dev      | QA / Tester |
-| finance@crtrack.dev | Finance |
-| mgmt@crtrack.dev    | Management (read-only dashboards) |
+| Email | Password | Role |
+| ----- | -------- | ---- |
+| admin@crtrack.dev | `Password123!` | Admin |
+
+Additional users are created by signing up (they default to Developer and can be
+promoted under **Administration → Users**). Real MOFSL data is loaded from the
+Excel tracker via **Data Sources → New Import**.
 
 ---
 
