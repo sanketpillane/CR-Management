@@ -10,7 +10,7 @@ type SummaryJson = {
   total: number; open: number; completed: number; overdue: number;
   high_priority: number; approval_pending: number; dev_in_progress: number;
   testing_pending: number; billing_pending: number; unassigned: number;
-  stale: number; completed_this_month: number;
+  stale: number; completed_this_month: number; blocked: number; at_risk: number;
 };
 
 export default async function DashboardPage({
@@ -108,6 +108,8 @@ export default async function DashboardPage({
         <KpiCard label="Billing Pending" value={s.billing_pending ?? 0} href={link("billing_pending")} tone="warning" />
         <KpiCard label="Unassigned" value={s.unassigned ?? 0} href={link("unassigned")} tone="danger" />
         <KpiCard label="Stale CRs" value={s.stale ?? 0} href={link("stale")} tone="warning" />
+        <KpiCard label="Blocked" value={s.blocked ?? 0} href={link("blocked")} tone="danger" />
+        <KpiCard label="At Risk" value={s.at_risk ?? 0} href={link("at_risk")} tone="warning" />
         <KpiCard label="Completed / Month" value={s.completed_this_month ?? 0} href={link("completed_month")} tone="success" />
       </div>
 

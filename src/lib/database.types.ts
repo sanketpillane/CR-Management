@@ -190,8 +190,10 @@ export type Database = {
           approval_status_id: string | null
           billing_phase_id: string | null
           billing_status_id: string | null
+          blocked_reason: string | null
           business_vertical_id: string | null
           client_id: string
+          client_signoff_date: string | null
           commercial_type: Database["public"]["Enums"]["commercial_type"] | null
           completion_date: string | null
           cr_number: string
@@ -199,6 +201,7 @@ export type Database = {
           created_by: string | null
           date_raised: string | null
           deleted_at: string | null
+          deployment_date: string | null
           description: string | null
           development_start_date: string | null
           estimated_effort_minutes: number | null
@@ -206,6 +209,8 @@ export type Database = {
           group_id: string | null
           id: string
           import_batch_id: string | null
+          is_at_risk: boolean
+          is_blocked: boolean
           last_activity_at: string
           module_id: string | null
           owner_id: string | null
@@ -216,7 +221,9 @@ export type Database = {
           source_id: string | null
           source_item_id: string | null
           source_last_synced_at: string | null
+          source_owner_name: string | null
           status_id: string
+          tags: string[]
           team_id: string | null
           team_lead_id: string | null
           testing_status_id: string | null
@@ -230,8 +237,10 @@ export type Database = {
           approval_status_id?: string | null
           billing_phase_id?: string | null
           billing_status_id?: string | null
+          blocked_reason?: string | null
           business_vertical_id?: string | null
           client_id: string
+          client_signoff_date?: string | null
           commercial_type?:
             | Database["public"]["Enums"]["commercial_type"]
             | null
@@ -241,6 +250,7 @@ export type Database = {
           created_by?: string | null
           date_raised?: string | null
           deleted_at?: string | null
+          deployment_date?: string | null
           description?: string | null
           development_start_date?: string | null
           estimated_effort_minutes?: number | null
@@ -248,6 +258,8 @@ export type Database = {
           group_id?: string | null
           id?: string
           import_batch_id?: string | null
+          is_at_risk?: boolean
+          is_blocked?: boolean
           last_activity_at?: string
           module_id?: string | null
           owner_id?: string | null
@@ -258,7 +270,9 @@ export type Database = {
           source_id?: string | null
           source_item_id?: string | null
           source_last_synced_at?: string | null
+          source_owner_name?: string | null
           status_id: string
+          tags?: string[]
           team_id?: string | null
           team_lead_id?: string | null
           testing_status_id?: string | null
@@ -272,8 +286,10 @@ export type Database = {
           approval_status_id?: string | null
           billing_phase_id?: string | null
           billing_status_id?: string | null
+          blocked_reason?: string | null
           business_vertical_id?: string | null
           client_id?: string
+          client_signoff_date?: string | null
           commercial_type?:
             | Database["public"]["Enums"]["commercial_type"]
             | null
@@ -283,6 +299,7 @@ export type Database = {
           created_by?: string | null
           date_raised?: string | null
           deleted_at?: string | null
+          deployment_date?: string | null
           description?: string | null
           development_start_date?: string | null
           estimated_effort_minutes?: number | null
@@ -290,6 +307,8 @@ export type Database = {
           group_id?: string | null
           id?: string
           import_batch_id?: string | null
+          is_at_risk?: boolean
+          is_blocked?: boolean
           last_activity_at?: string
           module_id?: string | null
           owner_id?: string | null
@@ -300,7 +319,9 @@ export type Database = {
           source_id?: string | null
           source_item_id?: string | null
           source_last_synced_at?: string | null
+          source_owner_name?: string | null
           status_id?: string
+          tags?: string[]
           team_id?: string | null
           team_lead_id?: string | null
           testing_status_id?: string | null
@@ -826,6 +847,49 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cr_modules: {
+        Row: {
+          cr_id: string
+          created_at: string
+          id: string
+          module_id: string
+        }
+        Insert: {
+          cr_id: string
+          created_at?: string
+          id?: string
+          module_id: string
+        }
+        Update: {
+          cr_id?: string
+          created_at?: string
+          id?: string
+          module_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cr_modules_cr_id_fkey"
+            columns: ["cr_id"]
+            isOneToOne: false
+            referencedRelation: "change_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cr_modules_cr_id_fkey"
+            columns: ["cr_id"]
+            isOneToOne: false
+            referencedRelation: "cr_enriched"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cr_modules_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "modules"
             referencedColumns: ["id"]
           },
         ]
@@ -1749,10 +1813,12 @@ export type Database = {
           billing_phase_name: string | null
           billing_status_id: string | null
           billing_status_name: string | null
+          blocked_reason: string | null
           business_vertical_id: string | null
           business_vertical_name: string | null
           client_id: string | null
           client_name: string | null
+          client_signoff_date: string | null
           commercial_type: Database["public"]["Enums"]["commercial_type"] | null
           completion_date: string | null
           cr_age_days: number | null
@@ -1762,6 +1828,7 @@ export type Database = {
           date_raised: string | null
           days_since_update: number | null
           deleted_at: string | null
+          deployment_date: string | null
           description: string | null
           dev_cycle_days: number | null
           development_start_date: string | null
@@ -1773,11 +1840,14 @@ export type Database = {
           health: string | null
           id: string | null
           import_batch_id: string | null
+          is_at_risk: boolean | null
+          is_blocked: boolean | null
           is_overdue: boolean | null
           is_stale: boolean | null
           last_activity_at: string | null
           module_id: string | null
           module_name: string | null
+          modules_all: string | null
           owner_id: string | null
           owner_name: string | null
           priority_color: string | null
@@ -1793,12 +1863,14 @@ export type Database = {
           source_id: string | null
           source_item_id: string | null
           source_last_synced_at: string | null
+          source_owner_name: string | null
           status_category: string | null
           status_color: string | null
           status_id: string | null
           status_is_completed: boolean | null
           status_is_terminal: boolean | null
           status_name: string | null
+          tags: string[] | null
           team_id: string | null
           team_lead_id: string | null
           team_lead_name: string | null

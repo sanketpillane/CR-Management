@@ -26,6 +26,22 @@ function toInt(v?: string): number | null {
   return Number.isNaN(n) ? null : n;
 }
 
+const EFFORT_BASE = Date.UTC(1899, 11, 30, 0, 0, 0, 0);
+function effortToMin(v?: string): number | null {
+  if (!v) return null;
+  const s = v.trim();
+  // Excel time serialised as an 1899-based ISO timestamp.
+  const d = new Date(s);
+  if (!Number.isNaN(d.getTime()) && s.includes("1899")) {
+    const m = Math.round((d.getTime() - EFFORT_BASE) / 60000);
+    return m > 0 && m < 200000 ? m : null;
+  }
+  // "HH:MM"
+  const hm = s.match(/^(\d{1,3}):(\d{2})$/);
+  if (hm) return parseInt(hm[1], 10) * 60 + parseInt(hm[2], 10);
+  return toInt(s);
+}
+
 export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -40,21 +56,41 @@ export async function POST(request: NextRequest) {
     .from("import_batches").select("id,project_id,client_id").eq("id", batchId).maybeSingle();
   if (!batch) return NextResponse.json({ error: "Batch not found" }, { status: 404 });
 
-  const [{ data: rows }, { data: statuses }, { data: priorities }, { data: reqTypes }, { data: profiles }, { data: existing }] =
-    await Promise.all([
-      supabase.from("import_rows").select("id,row_number,raw_data").eq("batch_id", batchId).order("row_number"),
-      supabase.from("cr_statuses").select("id,name,sort_order").eq("is_active", true).order("sort_order"),
-      supabase.from("priorities").select("id,name"),
-      supabase.from("requirement_types").select("id,name"),
-      supabase.from("profiles").select("id,email"),
-      supabase.from("change_requests").select("source_item_id").eq("project_id", batch.project_id).not("source_item_id", "is", null),
-    ]);
+  const [
+    { data: rows }, { data: statuses }, { data: priorities }, { data: reqTypes },
+    { data: profiles }, { data: existing }, { data: groups }, { data: verticals },
+    { data: teams }, { data: applications }, { data: modules }, { data: billStatuses },
+    { data: apprStatuses }, { data: phases },
+  ] = await Promise.all([
+    supabase.from("import_rows").select("id,row_number,raw_data").eq("batch_id", batchId).order("row_number"),
+    supabase.from("cr_statuses").select("id,name,sort_order").eq("is_active", true).order("sort_order"),
+    supabase.from("priorities").select("id,name"),
+    supabase.from("requirement_types").select("id,name"),
+    supabase.from("profiles").select("id,email"),
+    supabase.from("change_requests").select("source_item_id").eq("project_id", batch.project_id).not("source_item_id", "is", null),
+    supabase.from("groups").select("id,name"),
+    supabase.from("business_verticals").select("id,name"),
+    supabase.from("teams").select("id,name"),
+    supabase.from("applications").select("id,name"),
+    supabase.from("modules").select("id,name"),
+    supabase.from("billing_statuses").select("id,name"),
+    supabase.from("approval_statuses").select("id,name"),
+    supabase.from("billing_phases").select("id,name"),
+  ]);
 
   const byName = (arr: { id: string; name: string }[] | null) =>
     new Map((arr ?? []).map((x) => [x.name.trim().toLowerCase(), x.id]));
   const statusMap = byName(statuses);
   const prioMap = byName(priorities);
   const reqMap = byName(reqTypes);
+  const groupMap = byName(groups);
+  const bvMap = byName(verticals);
+  const teamMap = byName(teams);
+  const appMap = byName(applications);
+  const moduleMap = byName(modules);
+  const billMap = byName(billStatuses);
+  const apprMap = byName(apprStatuses);
+  const phaseMap = byName(phases);
   const emailMap = new Map((profiles ?? []).map((p) => [p.email.trim().toLowerCase(), p.id]));
   const defaultStatus = statuses?.[0]?.id;
   if (!defaultStatus) return NextResponse.json({ error: "No CR statuses configured" }, { status: 400 });
@@ -92,6 +128,10 @@ export async function POST(request: NextRequest) {
         ? "Billable"
         : null;
 
+    const tagsRaw = val(raw, "tags");
+    const tags = tagsRaw ? tagsRaw.split(/[;,]/).map((t) => t.trim()).filter(Boolean) : [];
+    const moduleId = moduleMap.get(val(raw, "module").split(/[;,/]/)[0].trim().toLowerCase()) ?? null;
+
     const payload = {
       title,
       source_item_id: sourceItemId,
@@ -101,13 +141,26 @@ export async function POST(request: NextRequest) {
       status_id: statusMap.get(val(raw, "status").toLowerCase()) ?? defaultStatus,
       priority_id: prioMap.get(val(raw, "priority").toLowerCase()) ?? null,
       requirement_type_id: reqMap.get(val(raw, "requirement_type").toLowerCase()) ?? null,
+      group_id: groupMap.get(val(raw, "group").toLowerCase()) ?? null,
+      business_vertical_id: bvMap.get(val(raw, "business_vertical").toLowerCase()) ?? null,
+      team_id: teamMap.get(val(raw, "team").toLowerCase()) ?? null,
+      application_id: appMap.get(val(raw, "application").toLowerCase()) ?? null,
+      module_id: moduleId,
+      billing_status_id: billMap.get(val(raw, "billing_status").toLowerCase()) ?? null,
+      approval_status_id: apprMap.get(val(raw, "approval_status").toLowerCase()) ?? null,
+      billing_phase_id: phaseMap.get(val(raw, "billing_phase").toLowerCase()) ?? null,
       owner_id: emailMap.get(val(raw, "owner_email").toLowerCase()) ?? null,
+      source_owner_name: val(raw, "owner_name") || null,
       commercial_type: commercial as "Billable" | "Non-Billable" | null,
       date_raised: parseDate(val(raw, "date_raised")),
+      development_start_date: parseDate(val(raw, "development_start_date")),
       eta: parseDate(val(raw, "eta")),
       completion_date: parseDate(val(raw, "completion_date")),
+      deployment_date: parseDate(val(raw, "deployment_date")),
+      client_signoff_date: parseDate(val(raw, "client_signoff_date")),
       estimated_effort_minutes: toInt(val(raw, "estimated_effort_minutes")),
-      actual_effort_minutes: toInt(val(raw, "actual_effort_minutes")),
+      actual_effort_minutes: effortToMin(val(raw, "actual_effort_minutes")),
+      tags,
       import_batch_id: batch.id,
       created_by: user.id,
       updated_by: user.id,
@@ -123,6 +176,19 @@ export async function POST(request: NextRequest) {
       invalid++;
     } else {
       if (sourceItemId) seen.add(sourceItemId);
+      // Multi-module links.
+      const modLinks = val(raw, "module")
+        .split(/[;,/]/).map((m) => moduleMap.get(m.trim().toLowerCase())).filter(Boolean);
+      const uniqueMods = [...new Set(modLinks)];
+      if (uniqueMods.length) {
+        await supabase.from("cr_modules").insert(uniqueMods.map((mid) => ({ cr_id: cr.id, module_id: mid as string })));
+      }
+      // Internal notes -> development update / testing record.
+      const devNote = val(raw, "internal_dev_comment");
+      if (devNote) await supabase.from("cr_updates").insert({ cr_id: cr.id, work_completed: devNote, created_by: user.id });
+      const testNote = val(raw, "internal_testing_comment");
+      if (testNote) await supabase.from("cr_testing").insert({ cr_id: cr.id, comments: testNote });
+
       await supabase.from("import_rows").update({ status: "imported", cr_id: cr.id }).eq("id", row.id);
       imported++;
     }

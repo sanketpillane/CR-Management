@@ -131,10 +131,23 @@ function Overview({ cr }: { cr: Any }) {
         <dl>
           <Row label="Client" value={cr.client_name} />
           <Row label="Project" value={cr.project_name} />
-          <Row label="Application / Module" value={[cr.application_name, cr.module_name].filter(Boolean).join(" / ") || "—"} />
+          <Row label="Application" value={cr.application_name} />
+          <Row label="Modules" value={cr.modules_all || cr.module_name || "—"} />
           <Row label="Group / Vertical" value={[cr.group_name, cr.business_vertical_name].filter(Boolean).join(" / ") || "—"} />
           <Row label="Requirement Type" value={cr.requirement_type_name} />
           <Row label="Commercial Type" value={cr.commercial_type} />
+          <Row
+            label="Tags"
+            value={
+              cr.tags && cr.tags.length ? (
+                <span className="flex flex-wrap gap-1">
+                  {cr.tags.map((t: string) => (
+                    <span key={t} className="badge bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200">{t}</span>
+                  ))}
+                </span>
+              ) : "—"
+            }
+          />
         </dl>
       </div>
 
@@ -142,13 +155,17 @@ function Overview({ cr }: { cr: Any }) {
         <h3 className="mb-2 text-sm font-semibold text-slate-700">Tracking</h3>
         <dl>
           <Row label="Owner" value={cr.owner_name ?? "Unassigned"} />
+          <Row label="Original Owner (source)" value={cr.source_owner_name} />
           <Row label="Team Lead / PM" value={[cr.team_lead_name, cr.project_manager_name].filter(Boolean).join(" / ") || "—"} />
           <Row label="Priority" value={<DotBadge name={cr.priority_name} color={cr.priority_color} />} />
           <Row label="Approval / Testing / Billing" value={[cr.approval_status_name, cr.testing_status_name, cr.billing_status_name].filter(Boolean).join(" · ") || "—"} />
           <Row label="Date Raised / ETA" value={`${formatDate(cr.date_raised)}  →  ${formatDate(cr.eta)}`} />
           <Row label="Completion" value={formatDate(cr.completion_date)} />
+          <Row label="Deployment / Client Sign-off" value={`${formatDate(cr.deployment_date)}  ·  ${formatDate(cr.client_signoff_date)}`} />
           <Row label="Effort (est / act)" value={`${minutesToHours(cr.estimated_effort_minutes)} / ${minutesToHours(cr.actual_effort_minutes)}`} />
           <Row label="Metrics" value={`Age ${cr.cr_age_days ?? "—"}d · Since update ${cr.days_since_update ?? "—"}d`} />
+          {cr.is_blocked && <Row label="Blocked" value={<span className="text-red-600">{cr.blocked_reason || "Yes"}</span>} />}
+          {cr.is_at_risk && <Row label="At Risk" value={<span className="text-amber-600">Yes</span>} />}
           <Row label="Source Item ID" value={cr.source_item_id} />
         </dl>
       </div>

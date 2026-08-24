@@ -20,6 +20,8 @@ const SAVED_VIEWS: { flag?: string; label: string }[] = [
   { flag: "dev", label: "In Development" },
   { flag: "testing", label: "Testing" },
   { flag: "billing_pending", label: "Billing Pending" },
+  { flag: "blocked", label: "Blocked" },
+  { flag: "at_risk", label: "At Risk" },
   { flag: "stale", label: "Stale" },
   { flag: "unassigned", label: "Unassigned" },
   { flag: "completed_month", label: "Completed / Month" },

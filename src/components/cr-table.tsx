@@ -17,6 +17,8 @@ export type CrRow = {
   health: string | null;
   days_since_update: number | null;
   updated_at: string | null;
+  is_blocked?: boolean | null;
+  is_at_risk?: boolean | null;
 };
 
 export function CrTable({ rows }: { rows: CrRow[] }) {
@@ -60,7 +62,11 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
                 <td className="td whitespace-nowrap text-slate-600">{cr.owner_name ?? "Unassigned"}</td>
                 <td className="td whitespace-nowrap text-slate-600">{formatDate(cr.eta)}</td>
                 <td className="td whitespace-nowrap">
-                  <HealthBadge health={cr.health} />
+                  <div className="flex items-center gap-1">
+                    <HealthBadge health={cr.health} />
+                    {cr.is_blocked && <span className="badge bg-red-50 text-red-700 ring-1 ring-red-200">Blocked</span>}
+                    {!cr.is_blocked && cr.is_at_risk && <span className="badge bg-amber-50 text-amber-700 ring-1 ring-amber-200">At risk</span>}
+                  </div>
                 </td>
                 <td className="td whitespace-nowrap text-slate-500">{timeAgo(cr.updated_at)}</td>
               </tr>
@@ -73,4 +79,4 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
 }
 
 export const CR_ENRICHED_COLUMNS =
-  "id,cr_number,title,project_name,client_name,status_name,status_color,priority_name,priority_color,owner_name,eta,health,days_since_update,updated_at";
+  "id,cr_number,title,project_name,client_name,status_name,status_color,priority_name,priority_color,owner_name,eta,health,days_since_update,updated_at,is_blocked,is_at_risk";

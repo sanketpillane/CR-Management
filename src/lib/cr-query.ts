@@ -81,6 +81,12 @@ export function applyCrFilters<T extends any>(query: T, f: CrFilters, userId: st
     case "completed_month":
       q = q.eq("status_is_completed", true).gte("completion_date", monthStartISO());
       break;
+    case "blocked":
+      q = q.eq("is_blocked", true);
+      break;
+    case "at_risk":
+      q = q.eq("is_at_risk", true);
+      break;
     case "mine":
       q = q.eq("owner_id", userId);
       break;
@@ -109,5 +115,7 @@ export const FLAG_LABELS: Record<string, string> = {
   billing_pending: "Billing pending",
   unassigned: "Unassigned",
   completed_month: "Completed this month",
+  blocked: "Blocked",
+  at_risk: "At risk",
   mine: "My CRs",
 };

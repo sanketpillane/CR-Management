@@ -7,7 +7,7 @@ const MAX_ROWS = 5000;
 
 function cellText(v: unknown): string {
   if (v == null) return "";
-  if (v instanceof Date) return v.toISOString().slice(0, 10);
+  if (v instanceof Date) return v.toISOString();
   if (typeof v === "object") {
     const o = v as { text?: string; result?: unknown; richText?: { text: string }[] };
     if (o.richText) return o.richText.map((r) => r.text).join("");

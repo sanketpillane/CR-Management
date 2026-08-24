@@ -20,7 +20,8 @@ function initFromRow(row?: Partial<CrRow>): FormState {
     "application_id", "module_id", "date_raised", "development_start_date", "eta",
     "completion_date", "estimated_effort_minutes", "actual_effort_minutes",
     "approval_status_id", "testing_status_id", "billing_status_id", "billing_phase_id",
-    "source_item_id",
+    "source_item_id", "source_owner_name", "deployment_date", "client_signoff_date",
+    "blocked_reason", "is_at_risk", "is_blocked", "tags",
   ];
   for (const k of keys) {
     const v = (row as Record<string, unknown> | undefined)?.[k];
@@ -90,6 +91,9 @@ export function CrForm({
       estimated_effort_minutes: f.estimated_effort_minutes ? Number(f.estimated_effort_minutes) : null,
       actual_effort_minutes: f.actual_effort_minutes ? Number(f.actual_effort_minutes) : null,
       commercial_type: (f.commercial_type || null) as CrRow["commercial_type"],
+      tags: f.tags ? f.tags.split(",").map((t) => t.trim()).filter(Boolean) : [],
+      is_at_risk: f.is_at_risk === "true",
+      is_blocked: f.is_blocked === "true",
     } as Database["public"]["Tables"]["change_requests"]["Insert"];
 
     const res =
@@ -171,8 +175,35 @@ export function CrForm({
           <Field label="Development Start"><input type="date" className="input" value={f.development_start_date} onChange={(e) => set("development_start_date", e.target.value)} /></Field>
           <Field label="ETA"><input type="date" className="input" value={f.eta} onChange={(e) => set("eta", e.target.value)} /></Field>
           <Field label="Completion Date"><input type="date" className="input" value={f.completion_date} onChange={(e) => set("completion_date", e.target.value)} /></Field>
+          <Field label="Deployment / Go-live Date"><input type="date" className="input" value={f.deployment_date} onChange={(e) => set("deployment_date", e.target.value)} /></Field>
+          <Field label="Client Sign-off Date"><input type="date" className="input" value={f.client_signoff_date} onChange={(e) => set("client_signoff_date", e.target.value)} /></Field>
           <Field label="Estimated Effort (min)"><input type="number" min={0} className="input" value={f.estimated_effort_minutes} onChange={(e) => set("estimated_effort_minutes", e.target.value)} /></Field>
           <Field label="Actual Effort (min)"><input type="number" min={0} className="input" value={f.actual_effort_minutes} onChange={(e) => set("actual_effort_minutes", e.target.value)} /></Field>
+        </div>
+      </section>
+
+      <section className="card p-4">
+        <h3 className="mb-3 text-sm font-semibold text-slate-700">Tags & Flags</h3>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Tags (comma-separated)">
+            <input className="input" placeholder="e.g. 1A, phase-1, urgent" value={f.tags} onChange={(e) => set("tags", e.target.value)} />
+          </Field>
+          <Field label="Original Owner (from source)">
+            <input className="input" value={f.source_owner_name} onChange={(e) => set("source_owner_name", e.target.value)} />
+          </Field>
+          <div className="flex items-end gap-6">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+              <input type="checkbox" className="h-4 w-4 rounded border-slate-300" checked={f.is_at_risk === "true"} onChange={(e) => set("is_at_risk", e.target.checked ? "true" : "")} />
+              At risk
+            </label>
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+              <input type="checkbox" className="h-4 w-4 rounded border-slate-300" checked={f.is_blocked === "true"} onChange={(e) => set("is_blocked", e.target.checked ? "true" : "")} />
+              Blocked
+            </label>
+          </div>
+          <Field label="Blocked Reason">
+            <input className="input" value={f.blocked_reason} onChange={(e) => set("blocked_reason", e.target.value)} />
+          </Field>
         </div>
       </section>
 
