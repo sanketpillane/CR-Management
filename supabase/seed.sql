@@ -71,7 +71,7 @@ on conflict do nothing;
 do $$
 declare
   arr jsonb := '[
-    {"email":"admin@crtrack.dev","name":"Aarav Admin","role":"admin"}
+    {"email":"admin@crtrack.dev","name":"Sanket Admin","role":"admin"}
   ]'::jsonb;
   elem jsonb;
   v_uid uuid;
