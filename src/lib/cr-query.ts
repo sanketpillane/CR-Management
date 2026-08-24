@@ -6,7 +6,7 @@ export type CrFilters = {
   client?: string;
   status?: string;
   priority?: string;
-  owner?: string;
+  assignee?: string;
   health?: string;
   flag?: string;
 };
@@ -18,7 +18,7 @@ export function parseCrFilters(sp: Record<string, string | undefined>): CrFilter
     client: sp.client || undefined,
     status: sp.status || undefined,
     priority: sp.priority || undefined,
-    owner: sp.owner || undefined,
+    assignee: sp.assignee || undefined,
     health: sp.health || undefined,
     flag: sp.flag || undefined,
   };
@@ -42,7 +42,7 @@ export function applyCrFilters<T extends any>(query: T, f: CrFilters, userId: st
   if (f.client) q = q.eq("client_id", f.client);
   if (f.status) q = q.eq("status_id", f.status);
   if (f.priority) q = q.eq("priority_id", f.priority);
-  if (f.owner) q = q.eq("owner_id", f.owner);
+  if (f.assignee) q = q.eq("assigned_to", f.assignee);
   if (f.health) q = q.eq("health", f.health);
 
   switch (f.flag) {
@@ -76,7 +76,7 @@ export function applyCrFilters<T extends any>(query: T, f: CrFilters, userId: st
         .or("billing_status_name.is.null,billing_status_name.not.in.(Billed,Paid,Not Applicable)");
       break;
     case "unassigned":
-      q = q.is("owner_id", null).not("status_category", "in", "(closed,cancelled)");
+      q = q.is("assigned_to", null).not("status_category", "in", "(closed,cancelled)");
       break;
     case "completed_month":
       q = q.eq("status_is_completed", true).gte("completion_date", monthStartISO());
@@ -88,7 +88,7 @@ export function applyCrFilters<T extends any>(query: T, f: CrFilters, userId: st
       q = q.eq("is_at_risk", true);
       break;
     case "mine":
-      q = q.eq("owner_id", userId);
+      q = q.eq("assigned_user_id", userId);
       break;
   }
 

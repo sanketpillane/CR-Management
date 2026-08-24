@@ -13,6 +13,7 @@ export type CrRow = {
   priority_name: string | null;
   priority_color: string | null;
   owner_name: string | null;
+  assigned_member_name?: string | null;
   eta: string | null;
   health: string | null;
   days_since_update: number | null;
@@ -38,7 +39,7 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
               <th className="th">Project</th>
               <th className="th">Status</th>
               <th className="th">Priority</th>
-              <th className="th">Owner</th>
+              <th className="th">Assignee</th>
               <th className="th">ETA</th>
               <th className="th">Health</th>
               <th className="th">Updated</th>
@@ -64,7 +65,7 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
                 <td className="td whitespace-nowrap">
                   <DotBadge name={cr.priority_name} color={cr.priority_color} />
                 </td>
-                <td className="td whitespace-nowrap text-slate-600">{cr.owner_name ?? "Unassigned"}</td>
+                <td className="td whitespace-nowrap text-slate-600">{cr.assigned_member_name ?? "Unassigned"}</td>
                 <td className="td whitespace-nowrap text-slate-600">{formatDate(cr.eta)}</td>
                 <td className="td whitespace-nowrap">
                   <div className="flex items-center gap-1">
@@ -84,4 +85,4 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
 }
 
 export const CR_ENRICHED_COLUMNS =
-  "id,cr_number,title,project_name,client_name,status_name,status_color,priority_name,priority_color,owner_name,eta,health,days_since_update,updated_at,is_blocked,is_at_risk,date_raised,commercial_type,billing_status_name,approval_status_name,source_owner_name";
+  "id,cr_number,title,project_name,client_name,status_name,status_color,priority_name,priority_color,owner_name,assigned_member_name,eta,health,days_since_update,updated_at,is_blocked,is_at_risk,date_raised,commercial_type,billing_status_name,approval_status_name,source_owner_name";

@@ -21,6 +21,7 @@ export async function getMasters(supabase: DB) {
     applications,
     modules,
     profiles,
+    teamMembers,
   ] = await Promise.all([
     supabase.from("clients").select("id,name").eq("is_active", true).order("name"),
     supabase.from("projects").select("id,name,client_id,cr_prefix").eq("is_active", true).order("name"),
@@ -37,6 +38,7 @@ export async function getMasters(supabase: DB) {
     supabase.from("applications").select("id,name,project_id").eq("is_active", true).order("name"),
     supabase.from("modules").select("id,name,application_id").eq("is_active", true).order("name"),
     supabase.from("profiles").select("id,full_name,role").eq("is_active", true).order("full_name"),
+    supabase.from("team_members").select("id,name,user_id").eq("is_active", true).order("name"),
   ]);
 
   return {
@@ -55,6 +57,7 @@ export async function getMasters(supabase: DB) {
     applications: applications.data ?? [],
     modules: modules.data ?? [],
     profiles: profiles.data ?? [],
+    teamMembers: teamMembers.data ?? [],
   };
 }
 

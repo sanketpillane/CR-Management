@@ -104,7 +104,7 @@ export default async function ChangeRequestsPage({
         <QuerySelect name="project" allLabel="All projects" options={masters.projects.map((p) => ({ value: p.id, label: p.name }))} />
         <QuerySelect name="status" allLabel="All statuses" options={masters.statuses.map((s) => ({ value: s.id, label: s.name }))} />
         <QuerySelect name="priority" allLabel="All priorities" options={masters.priorities.map((p) => ({ value: p.id, label: p.name }))} />
-        <QuerySelect name="owner" allLabel="All owners" options={masters.profiles.map((p) => ({ value: p.id, label: p.full_name }))} />
+        <QuerySelect name="assignee" allLabel="All assignees" options={masters.teamMembers.map((p) => ({ value: p.id, label: p.name }))} />
         <QuerySelect name="health" allLabel="All health" options={HEALTH_OPTIONS.map((h) => ({ value: h, label: h }))} />
         <div className="flex items-center gap-2">
           <ResetFilters />

@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
     { data: rows }, { data: statuses }, { data: priorities }, { data: reqTypes },
     { data: profiles }, { data: existing }, { data: groups }, { data: verticals },
     { data: teams }, { data: applications }, { data: modules }, { data: billStatuses },
-    { data: apprStatuses }, { data: phases },
+    { data: apprStatuses }, { data: phases }, { data: teamMembers },
   ] = await Promise.all([
     supabase.from("import_rows").select("id,row_number,raw_data").eq("batch_id", batchId).order("row_number"),
     supabase.from("cr_statuses").select("id,name,sort_order").eq("is_active", true).order("sort_order"),
@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
     supabase.from("billing_statuses").select("id,name"),
     supabase.from("approval_statuses").select("id,name"),
     supabase.from("billing_phases").select("id,name"),
+    supabase.from("team_members").select("id,name").eq("is_active", true),
   ]);
 
   const byName = (arr: { id: string; name: string }[] | null) =>
@@ -91,6 +92,7 @@ export async function POST(request: NextRequest) {
   const billMap = byName(billStatuses);
   const apprMap = byName(apprStatuses);
   const phaseMap = byName(phases);
+  const memberMap = byName(teamMembers);
   const emailMap = new Map((profiles ?? []).map((p) => [p.email.trim().toLowerCase(), p.id]));
   const defaultStatus = statuses?.[0]?.id;
   if (!defaultStatus) return NextResponse.json({ error: "No CR statuses configured" }, { status: 400 });
@@ -131,6 +133,10 @@ export async function POST(request: NextRequest) {
     const tagsRaw = val(raw, "tags");
     const tags = tagsRaw ? tagsRaw.split(/[;,]/).map((t) => t.trim()).filter(Boolean) : [];
     const moduleId = moduleMap.get(val(raw, "module").split(/[;,/]/)[0].trim().toLowerCase()) ?? null;
+    const ownerName = val(raw, "owner_name");
+    const assignedTo = ownerName
+      ? memberMap.get(ownerName.split("/")[0].split("&")[0].trim().toLowerCase()) ?? null
+      : null;
 
     const payload = {
       title,
@@ -150,7 +156,8 @@ export async function POST(request: NextRequest) {
       approval_status_id: apprMap.get(val(raw, "approval_status").toLowerCase()) ?? null,
       billing_phase_id: phaseMap.get(val(raw, "billing_phase").toLowerCase()) ?? null,
       owner_id: emailMap.get(val(raw, "owner_email").toLowerCase()) ?? null,
-      source_owner_name: val(raw, "owner_name") || null,
+      source_owner_name: ownerName || null,
+      assigned_to: assignedTo,
       commercial_type: commercial as "Billable" | "Non-Billable" | null,
       date_raised: parseDate(val(raw, "date_raised")),
       development_start_date: parseDate(val(raw, "development_start_date")),

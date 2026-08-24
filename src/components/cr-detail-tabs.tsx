@@ -159,7 +159,7 @@ function Overview({ cr }: { cr: Any }) {
       <div className="card p-4">
         <h3 className="mb-2 text-sm font-semibold text-slate-700">Tracking</h3>
         <dl>
-          <Row label="Owner" value={cr.owner_name ?? "Unassigned"} />
+          <Row label="Assignee" value={cr.assigned_member_name ?? "Unassigned"} />
           <Row label="Original Owner (source)" value={cr.source_owner_name} />
           <Row label="Team Lead / PM" value={[cr.team_lead_name, cr.project_manager_name].filter(Boolean).join(" / ") || "—"} />
           <Row label="Priority" value={<DotBadge name={cr.priority_name} color={cr.priority_color} />} />

@@ -30,7 +30,7 @@ const COLUMNS: Col[] = [
   { key: "project", label: "Project", sort: "project_name", defaultOn: true, render: (cr) => cr.project_name ?? "—" },
   { key: "status", label: "Status", sort: "status_name", defaultOn: true, render: (cr) => <DotBadge name={cr.status_name} color={cr.status_color} /> },
   { key: "priority", label: "Priority", sort: "priority_sort", defaultOn: true, render: (cr) => <DotBadge name={cr.priority_name} color={cr.priority_color} /> },
-  { key: "owner", label: "Owner", sort: "owner_name", defaultOn: true, render: (cr) => cr.owner_name ?? "Unassigned" },
+  { key: "assignee", label: "Assignee", sort: "assigned_member_name", defaultOn: true, render: (cr) => cr.assigned_member_name ?? "Unassigned" },
   { key: "source_owner", label: "Source Owner", sort: "source_owner_name", defaultOn: false, render: (cr) => cr.source_owner_name ?? "—" },
   { key: "date_raised", label: "Raised", sort: "date_raised", defaultOn: false, render: (cr) => formatDate(cr.date_raised) },
   { key: "eta", label: "ETA", sort: "eta", defaultOn: true, render: (cr) => formatDate(cr.eta) },
@@ -200,16 +200,16 @@ function BulkBar({
   onError: (msg: string) => void;
 }) {
   const [statusId, setStatusId] = useState("");
-  const [ownerId, setOwnerId] = useState("");
+  const [assignedTo, setAssignedTo] = useState("");
   const [priorityId, setPriorityId] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function apply() {
-    if (!statusId && !ownerId && !priorityId) { onError("Pick a field to update"); return; }
+    if (!statusId && !assignedTo && !priorityId) { onError("Pick a field to update"); return; }
     setBusy(true);
     const res = await bulkUpdateChangeRequests(ids, {
       status_id: statusId || undefined,
-      owner_id: ownerId || undefined,
+      assigned_to: assignedTo || undefined,
       priority_id: priorityId || undefined,
     });
     setBusy(false);
@@ -222,8 +222,8 @@ function BulkBar({
       <span className="px-2 text-sm font-medium text-slate-700 dark:text-slate-200">{ids.length} selected</span>
       <Combobox className="w-40" value={statusId} onChange={setStatusId} placeholder="Set status" clearable
         options={masters.statuses.map((s) => ({ value: s.id, label: s.name }))} />
-      <Combobox className="w-40" value={ownerId} onChange={setOwnerId} placeholder="Assign owner" clearable
-        options={masters.profiles.map((p) => ({ value: p.id, label: p.full_name }))} />
+      <Combobox className="w-44" value={assignedTo} onChange={setAssignedTo} placeholder="Assign to" clearable
+        options={masters.teamMembers.map((p) => ({ value: p.id, label: p.name }))} />
       <Combobox className="w-36" value={priorityId} onChange={setPriorityId} placeholder="Set priority" clearable
         options={masters.priorities.map((p) => ({ value: p.id, label: p.name }))} />
       <button className="btn-primary" onClick={apply} disabled={busy}>{busy ? "Applying…" : "Apply"}</button>

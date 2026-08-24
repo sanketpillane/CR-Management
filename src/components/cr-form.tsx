@@ -16,7 +16,7 @@ function initFromRow(row?: Partial<CrRow>): FormState {
   const f: FormState = {};
   const keys = [
     "title", "description", "client_id", "project_id", "requirement_type_id",
-    "commercial_type", "priority_id", "status_id", "owner_id", "team_lead_id",
+    "commercial_type", "priority_id", "status_id", "assigned_to", "team_lead_id",
     "project_manager_id", "team_id", "group_id", "business_vertical_id",
     "application_id", "module_id", "date_raised", "development_start_date", "eta",
     "completion_date", "estimated_effort_minutes", "actual_effort_minutes",
@@ -118,6 +118,7 @@ export function CrForm({
   );
 
   const people = masters.profiles.map((p) => ({ value: p.id, label: p.full_name }));
+  const teamMembers = masters.teamMembers.map((p) => ({ value: p.id, label: p.name }));
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
@@ -164,7 +165,7 @@ export function CrForm({
       <section className="card p-4">
         <h3 className="mb-3 text-sm font-semibold text-slate-700">Assignment</h3>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <Field label="Owner">{sel("owner_id", people, "Unassigned")}</Field>
+          <Field label="Assignee">{sel("assigned_to", teamMembers, "Unassigned")}</Field>
           <Field label="Team Lead">{sel("team_lead_id", people, "—")}</Field>
           <Field label="Project Manager">{sel("project_manager_id", people, "—")}</Field>
           <Field label="Team">{sel("team_id", masters.teams.map((t) => ({ value: t.id, label: t.name })), "—")}</Field>

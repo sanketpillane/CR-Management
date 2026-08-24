@@ -70,6 +70,38 @@ export async function createProjectRecord(
   return {};
 }
 
+export async function createTeamMember(
+  name: string,
+  email?: string,
+  userId?: string,
+): Promise<{ error?: string }> {
+  const supabase = await admin();
+  const { error } = await supabase.from("team_members").insert({
+    name,
+    email: email || null,
+    user_id: userId || null,
+  });
+  if (error) return { error: error.message };
+  revalidatePath("/admin/team-members");
+  return {};
+}
+
+export async function updateTeamMember(
+  id: string,
+  patch: { name?: string; email?: string | null; user_id?: string | null; is_active?: boolean },
+): Promise<{ error?: string }> {
+  const supabase = await admin();
+  const clean: Database["public"]["Tables"]["team_members"]["Update"] = {};
+  if (patch.name !== undefined) clean.name = patch.name;
+  if (patch.email !== undefined) clean.email = patch.email || null;
+  if (patch.user_id !== undefined) clean.user_id = patch.user_id || null;
+  if (patch.is_active !== undefined) clean.is_active = patch.is_active;
+  const { error } = await supabase.from("team_members").update(clean).eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath("/admin/team-members");
+  return {};
+}
+
 export async function addLookup(table: LookupTable, name: string): Promise<{ error?: string }> {
   if (!LOOKUP_TABLES.includes(table)) return { error: "Invalid table" };
   const supabase = await admin();

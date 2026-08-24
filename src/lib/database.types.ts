@@ -188,6 +188,7 @@ export type Database = {
           actual_effort_minutes: number | null
           application_id: string | null
           approval_status_id: string | null
+          assigned_to: string | null
           billing_phase_id: string | null
           billing_status_id: string | null
           blocked_reason: string | null
@@ -235,6 +236,7 @@ export type Database = {
           actual_effort_minutes?: number | null
           application_id?: string | null
           approval_status_id?: string | null
+          assigned_to?: string | null
           billing_phase_id?: string | null
           billing_status_id?: string | null
           blocked_reason?: string | null
@@ -284,6 +286,7 @@ export type Database = {
           actual_effort_minutes?: number | null
           application_id?: string | null
           approval_status_id?: string | null
+          assigned_to?: string | null
           billing_phase_id?: string | null
           billing_status_id?: string | null
           blocked_reason?: string | null
@@ -342,6 +345,13 @@ export type Database = {
             columns: ["approval_status_id"]
             isOneToOne: false
             referencedRelation: "approval_statuses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "change_requests_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "team_members"
             referencedColumns: ["id"]
           },
           {
@@ -1744,6 +1754,54 @@ export type Database = {
         }
         Relationships: []
       }
+      team_members: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "team_members_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       teams: {
         Row: {
           created_at: string
@@ -1809,6 +1867,9 @@ export type Database = {
           application_name: string | null
           approval_status_id: string | null
           approval_status_name: string | null
+          assigned_member_name: string | null
+          assigned_to: string | null
+          assigned_user_id: string | null
           billing_phase_id: string | null
           billing_phase_name: string | null
           billing_status_id: string | null
@@ -1895,6 +1956,13 @@ export type Database = {
             columns: ["approval_status_id"]
             isOneToOne: false
             referencedRelation: "approval_statuses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "change_requests_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "team_members"
             referencedColumns: ["id"]
           },
           {
@@ -2026,6 +2094,13 @@ export type Database = {
           {
             foreignKeyName: "change_requests_updated_by_fkey"
             columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "team_members_user_id_fkey"
+            columns: ["assigned_user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]

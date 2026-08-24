@@ -67,7 +67,7 @@ export default async function CrDetailPage({
             <DotBadge name={cr.status_name} color={cr.status_color} />
             <DotBadge name={cr.priority_name} color={cr.priority_color} />
             <span className="text-sm text-slate-500">{cr.project_name} · {cr.client_name}</span>
-            <span className="text-sm text-slate-400">Owner: {cr.owner_name ?? "Unassigned"}</span>
+            <span className="text-sm text-slate-400">Assignee: {cr.assigned_member_name ?? "Unassigned"}</span>
           </div>
         </div>
         <CrHeaderActions
