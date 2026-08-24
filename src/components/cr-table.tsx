@@ -26,7 +26,7 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
     <div className="card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[880px] border-collapse">
-          <thead className="border-b border-[var(--color-border)] bg-slate-50">
+          <thead className="sticky top-0 z-10 border-b border-[var(--color-border)] bg-slate-50">
             <tr>
               <th className="th">CR</th>
               <th className="th">Title</th>
@@ -41,7 +41,7 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
           </thead>
           <tbody className="divide-y divide-[var(--color-border)]">
             {rows.map((cr) => (
-              <tr key={cr.id} className="hover:bg-slate-50">
+              <tr key={cr.id} className="transition-colors duration-150 hover:bg-indigo-50/40">
                 <td className="td whitespace-nowrap font-mono text-xs font-medium text-indigo-600">
                   <Link href={`/change-requests/${cr.id}`} className="hover:underline">
                     {cr.cr_number}

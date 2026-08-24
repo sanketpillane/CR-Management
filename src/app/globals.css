@@ -36,8 +36,9 @@ body {
   .btn-ghost,
   .btn-danger {
     @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3.5 py-2
-      text-sm font-medium transition-colors focus:outline-none
-      disabled:cursor-not-allowed disabled:opacity-50;
+      text-sm font-medium transition-[background-color,box-shadow,transform] duration-150
+      focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus:outline-none
+      active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
     @apply bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)];
@@ -70,5 +71,50 @@ body {
   }
   .link {
     @apply text-[var(--color-primary)] hover:underline;
+  }
+}
+
+/* ---- Motion ---- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.97) translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.animate-in { animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-fade { animation: fadeIn 0.3s ease-out both; }
+.animate-pop { animation: popIn 0.14s ease-out both; transform-origin: top; }
+
+/* Stagger direct children (KPI cards, grids) */
+.stagger > * { animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.stagger > *:nth-child(1) { animation-delay: 0.02s; }
+.stagger > *:nth-child(2) { animation-delay: 0.04s; }
+.stagger > *:nth-child(3) { animation-delay: 0.06s; }
+.stagger > *:nth-child(4) { animation-delay: 0.08s; }
+.stagger > *:nth-child(5) { animation-delay: 0.10s; }
+.stagger > *:nth-child(6) { animation-delay: 0.12s; }
+.stagger > *:nth-child(7) { animation-delay: 0.14s; }
+.stagger > *:nth-child(8) { animation-delay: 0.16s; }
+.stagger > *:nth-child(9) { animation-delay: 0.18s; }
+.stagger > *:nth-child(10) { animation-delay: 0.20s; }
+.stagger > *:nth-child(11) { animation-delay: 0.22s; }
+.stagger > *:nth-child(12) { animation-delay: 0.24s; }
+.stagger > *:nth-child(13) { animation-delay: 0.26s; }
+.stagger > *:nth-child(14) { animation-delay: 0.28s; }
+.stagger > *:nth-child(n+15) { animation-delay: 0.30s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }

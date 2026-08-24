@@ -97,7 +97,7 @@ export default async function DashboardPage({
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+      <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         <KpiCard label="Total CRs" value={s.total ?? 0} href={`/change-requests?${carry}`} />
         <KpiCard label="Open" value={s.open ?? 0} href={link("open")} tone="primary" />
         <KpiCard label="Completed" value={s.completed ?? 0} href={link("completed")} tone="success" />

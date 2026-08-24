@@ -21,7 +21,7 @@ export function KpiCard({
   }[tone];
 
   const inner = (
-    <div className="card p-4 transition-shadow hover:shadow-md">
+    <div className="card p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
       <div className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</div>
       <div className={clsx("mt-2 text-3xl font-semibold tabular-nums", toneClass)}>{value}</div>
     </div>

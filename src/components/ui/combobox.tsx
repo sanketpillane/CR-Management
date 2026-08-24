@@ -105,7 +105,7 @@ export function Combobox({
       </button>
 
       {open && (
-        <div className="card absolute z-50 mt-1 w-full min-w-[12rem] p-0 shadow-lg">
+        <div className="animate-pop card absolute z-50 mt-1 w-full min-w-[12rem] p-0 shadow-lg">
           <div className="flex items-center gap-2 border-b border-[var(--color-border)] px-2">
             <Search className="h-4 w-4 shrink-0 text-slate-400" />
             <input
