@@ -7,6 +7,7 @@ import type { Database } from "@/lib/database.types";
 import { updateProfileRole, setProfileActive } from "@/app/(app)/admin/actions";
 import { Avatar } from "@/components/ui/misc";
 import { Combobox } from "@/components/ui/combobox";
+import { useToast } from "@/components/ui/toast";
 
 type Role = Database["public"]["Enums"]["app_role"];
 type P = { id: string; full_name: string; email: string; role: Role; is_active: boolean };
@@ -15,19 +16,22 @@ const ROLES = Object.keys(ROLE_LABELS) as Role[];
 
 export function UsersTable({ profiles, currentUserId }: { profiles: P[]; currentUserId: string }) {
   const router = useRouter();
+  const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
 
   async function change(id: string, role: Role) {
     setBusy(id);
-    await updateProfileRole(id, role);
+    const res = await updateProfileRole(id, role);
     setBusy(null);
-    router.refresh();
+    if (res?.error) toast({ type: "error", message: res.error });
+    else { toast({ message: "Role updated" }); router.refresh(); }
   }
   async function toggle(id: string, active: boolean) {
     setBusy(id);
-    await setProfileActive(id, active);
+    const res = await setProfileActive(id, active);
     setBusy(null);
-    router.refresh();
+    if (res?.error) toast({ type: "error", message: res.error });
+    else { toast({ message: active ? "User activated" : "User deactivated" }); router.refresh(); }
   }
 
   return (

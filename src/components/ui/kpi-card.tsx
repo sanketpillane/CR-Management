@@ -13,7 +13,7 @@ export function KpiCard({
   tone?: "default" | "primary" | "warning" | "danger" | "success";
 }) {
   const toneClass = {
-    default: "text-slate-900",
+    default: "text-slate-900 dark:text-slate-100",
     primary: "text-indigo-600",
     warning: "text-amber-600",
     danger: "text-red-600",

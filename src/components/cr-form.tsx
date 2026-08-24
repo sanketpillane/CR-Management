@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Combobox } from "@/components/ui/combobox";
+import { useToast } from "@/components/ui/toast";
 import type { Masters } from "@/lib/data";
 import type { Database } from "@/lib/database.types";
 import { createChangeRequest, updateChangeRequest } from "@/app/(app)/change-requests/actions";
@@ -51,6 +52,7 @@ export function CrForm({
   initial?: Partial<CrRow>;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [f, setF] = useState<FormState>(() => {
     const base = initFromRow(initial);
     if (mode === "create") {
@@ -101,8 +103,13 @@ export function CrForm({
         ? await createChangeRequest(payload)
         : await updateChangeRequest(crId!, payload);
     setSaving(false);
-    if (res?.error) setError(res.error);
-    else if (mode === "edit") router.push(`/change-requests/${crId}`);
+    if (res?.error) {
+      setError(res.error);
+      toast({ type: "error", message: res.error });
+    } else if (mode === "edit") {
+      toast({ message: "Change request updated" });
+      router.push(`/change-requests/${crId}`);
+    }
     // create() redirects on success.
   }
 

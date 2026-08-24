@@ -19,6 +19,11 @@ export type CrRow = {
   updated_at: string | null;
   is_blocked?: boolean | null;
   is_at_risk?: boolean | null;
+  date_raised?: string | null;
+  commercial_type?: string | null;
+  billing_status_name?: string | null;
+  approval_status_name?: string | null;
+  source_owner_name?: string | null;
 };
 
 export function CrTable({ rows }: { rows: CrRow[] }) {
@@ -26,7 +31,7 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
     <div className="card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[880px] border-collapse">
-          <thead className="sticky top-0 z-10 border-b border-[var(--color-border)] bg-slate-50">
+          <thead className="sticky top-0 z-10 border-b border-[var(--color-border)] bg-slate-50 dark:bg-slate-800/60">
             <tr>
               <th className="th">CR</th>
               <th className="th">Title</th>
@@ -41,14 +46,14 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
           </thead>
           <tbody className="divide-y divide-[var(--color-border)]">
             {rows.map((cr) => (
-              <tr key={cr.id} className="transition-colors duration-150 hover:bg-indigo-50/40">
+              <tr key={cr.id} className="transition-colors duration-150 hover:bg-indigo-50/40 dark:hover:bg-indigo-500/5">
                 <td className="td whitespace-nowrap font-mono text-xs font-medium text-indigo-600">
                   <Link href={`/change-requests/${cr.id}`} className="hover:underline">
                     {cr.cr_number}
                   </Link>
                 </td>
                 <td className="td max-w-xs">
-                  <Link href={`/change-requests/${cr.id}`} className="line-clamp-1 font-medium text-slate-800 hover:underline">
+                  <Link href={`/change-requests/${cr.id}`} className="line-clamp-1 font-medium text-slate-800 hover:underline dark:text-slate-100">
                     {cr.title}
                   </Link>
                 </td>
@@ -79,4 +84,4 @@ export function CrTable({ rows }: { rows: CrRow[] }) {
 }
 
 export const CR_ENRICHED_COLUMNS =
-  "id,cr_number,title,project_name,client_name,status_name,status_color,priority_name,priority_color,owner_name,eta,health,days_since_update,updated_at,is_blocked,is_at_risk";
+  "id,cr_number,title,project_name,client_name,status_name,status_color,priority_name,priority_color,owner_name,eta,health,days_since_update,updated_at,is_blocked,is_at_risk,date_raised,commercial_type,billing_status_name,approval_status_name,source_owner_name";

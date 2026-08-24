@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
+import { useToast } from "@/components/ui/toast";
 import { updateChangeRequest, softDeleteChangeRequest } from "@/app/(app)/change-requests/actions";
 
 export function CrHeaderActions({
@@ -21,6 +22,7 @@ export function CrHeaderActions({
   isAdmin: boolean;
 }) {
   const router = useRouter();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,8 +31,8 @@ export function CrHeaderActions({
     setError(null);
     const res = await updateChangeRequest(crId, { status_id: id });
     setBusy(false);
-    if (res?.error) setError(res.error);
-    else router.refresh();
+    if (res?.error) { setError(res.error); toast({ type: "error", message: res.error }); }
+    else { toast({ message: "Status updated" }); router.refresh(); }
   }
 
   async function remove() {

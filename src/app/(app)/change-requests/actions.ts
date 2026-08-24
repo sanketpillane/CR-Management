@@ -51,6 +51,25 @@ export async function updateChangeRequest(
   return {};
 }
 
+export async function bulkUpdateChangeRequests(
+  ids: string[],
+  patch: { status_id?: string; owner_id?: string | null; priority_id?: string },
+): Promise<{ error?: string; count?: number }> {
+  const { supabase, userId } = await currentUser();
+  if (!ids.length) return { error: "No rows selected" };
+  const clean: CrUpdate = { updated_by: userId };
+  if (patch.status_id) clean.status_id = patch.status_id;
+  if (patch.priority_id) clean.priority_id = patch.priority_id;
+  if (patch.owner_id !== undefined) clean.owner_id = patch.owner_id || null;
+  const { error, count } = await supabase
+    .from("change_requests")
+    .update(clean, { count: "exact" })
+    .in("id", ids);
+  if (error) return { error: error.message };
+  revalidatePath("/change-requests");
+  return { count: count ?? ids.length };
+}
+
 export async function softDeleteChangeRequest(id: string): Promise<{ error?: string }> {
   const { supabase, userId } = await currentUser();
   const { error } = await supabase

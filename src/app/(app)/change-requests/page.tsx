@@ -4,7 +4,8 @@ import { requireUser, canWrite } from "@/lib/auth";
 import { getMasters } from "@/lib/data";
 import { parseCrFilters, applyCrFilters, FLAG_LABELS } from "@/lib/cr-query";
 import { PAGE_SIZE } from "@/lib/constants";
-import { CrTable, CR_ENRICHED_COLUMNS, type CrRow } from "@/components/cr-table";
+import { CR_ENRICHED_COLUMNS, type CrRow } from "@/components/cr-table";
+import { CrDataTable } from "@/components/cr-data-table";
 import { Pagination } from "@/components/pagination";
 import { PageHeader, EmptyState } from "@/components/ui/misc";
 import { QuerySearch, QuerySelect, ResetFilters } from "@/components/query-controls";
@@ -40,10 +41,18 @@ export default async function ChangeRequestsPage({
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
   const masters = await getMasters(supabase);
 
+  const SORTABLE = new Set([
+    "cr_number", "title", "project_name", "status_name", "priority_sort", "owner_name",
+    "source_owner_name", "date_raised", "eta", "commercial_type", "billing_status_name",
+    "approval_status_name", "updated_at", "days_since_update",
+  ]);
+  const sortCol = SORTABLE.has(sp.sort ?? "") ? (sp.sort as string) : "updated_at";
+  const ascending = sp.dir === "asc";
+
   let query = supabase
     .from("cr_enriched")
     .select(CR_ENRICHED_COLUMNS, { count: "exact" })
-    .order("updated_at", { ascending: false });
+    .order(sortCol, { ascending, nullsFirst: false });
   query = applyCrFilters(query, filters, user.id);
   query = query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
@@ -110,7 +119,7 @@ export default async function ChangeRequestsPage({
         />
       ) : (
         <>
-          <CrTable rows={rows} />
+          <CrDataTable rows={rows} masters={masters} canWrite={canWrite(profile.role)} />
           <Pagination total={total} page={page} pageSize={PAGE_SIZE} />
         </>
       )}

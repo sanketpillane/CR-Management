@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-bg: #f1f5f9;
   --color-surface: #ffffff;
@@ -12,6 +14,17 @@
   --color-primary-hover: #4338ca;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+:root.dark {
+  --color-bg: #0b1120;
+  --color-surface: #0f172a;
+  --color-surface-2: #16233b;
+  --color-border: #24324a;
+  --color-muted: #94a3b8;
+  --color-fg: #e2e8f0;
+  --color-primary: #6366f1;
+  --color-primary-hover: #818cf8;
 }
 
 html,
@@ -44,30 +57,31 @@ body {
     @apply bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)];
   }
   .btn-secondary {
-    @apply border border-[var(--color-border)] bg-white text-slate-700 hover:bg-slate-50;
+    @apply border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-fg)]
+      hover:bg-[var(--color-surface-2)];
   }
   .btn-ghost {
-    @apply text-slate-600 hover:bg-slate-100;
+    @apply text-[var(--color-muted)] hover:bg-[var(--color-surface-2)];
   }
   .btn-danger {
     @apply bg-red-600 text-white hover:bg-red-700;
   }
   .input {
-    @apply w-full rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-sm
-      text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none
+    @apply w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm
+      text-[var(--color-fg)] placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none
       focus:ring-2 focus:ring-indigo-500/20;
   }
   .label {
-    @apply mb-1 block text-sm font-medium text-slate-700;
+    @apply mb-1 block text-sm font-medium text-[var(--color-fg)];
   }
   .badge {
     @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
   }
   .th {
-    @apply px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+    @apply px-3 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-[var(--color-muted)];
   }
   .td {
-    @apply px-3 py-2.5 align-middle text-sm text-slate-700;
+    @apply px-3 py-2.5 align-middle text-sm text-[var(--color-fg)];
   }
   .link {
     @apply text-[var(--color-primary)] hover:underline;

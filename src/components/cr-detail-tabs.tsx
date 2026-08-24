@@ -9,6 +9,7 @@ import { formatDate, formatDateTime, minutesToHours, timeAgo } from "@/lib/forma
 import { COMMENT_TYPES, RELATIONSHIP_TYPES, DOCUMENT_TYPES } from "@/lib/constants";
 import { DotBadge } from "@/components/ui/badge";
 import { Combobox } from "@/components/ui/combobox";
+import { useToast } from "@/components/ui/toast";
 import {
   addComment,
   addDevUpdate,
@@ -86,6 +87,7 @@ export function CrDetailTabs({
 
 function useAction() {
   const router = useRouter();
+  const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function run(fn: () => Promise<{ error?: string } | void>, after?: () => void) {
@@ -93,9 +95,12 @@ function useAction() {
     setError(null);
     const res = await fn();
     setBusy(false);
-    if (res && "error" in res && res.error) setError(res.error);
-    else {
+    if (res && "error" in res && res.error) {
+      setError(res.error);
+      toast({ type: "error", message: res.error });
+    } else {
       after?.();
+      toast({ message: "Saved" });
       router.refresh();
     }
   }
